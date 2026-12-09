@@ -1,0 +1,33 @@
+/* Tailwind source. Build app.css from this with the Tailwind CLI; app.css is committed so students never need Tailwind. */
+@import "tailwindcss" source("../..");
+
+@theme {
+  --color-brand-50: #eef7f2;
+  --color-brand-100: #d5ecdf;
+  --color-brand-200: #a9d6bd;
+  --color-brand-700: #2f8a5f;
+  --color-brand-800: #1f5e41;
+  --color-brand-900: #163f2d;
+  --font-sans: "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+@layer components {
+  .btn { @apply inline-flex cursor-pointer items-center gap-1 rounded border border-brand-700 bg-brand-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-800; }
+  .btn-light { @apply border-slate-300 bg-white text-slate-700 hover:bg-slate-50; }
+  .btn-danger { @apply border-red-700 bg-red-700 text-white hover:bg-red-800; }
+  .btn-sm { @apply px-2 py-1 text-xs; }
+  .input { @apply w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-sm focus:border-brand-700 focus:outline-none; }
+  .label { @apply mb-1 block text-xs font-semibold text-slate-600 uppercase; }
+  .card { @apply rounded border border-slate-200 bg-white p-4; }
+  .table { @apply w-full text-sm; }
+  .table th { @apply border-b border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs font-semibold text-slate-600 uppercase; }
+  .table td { @apply border-b border-slate-100 px-3 py-2 align-top; }
+  .badge { @apply inline-block rounded px-2 py-0.5 text-xs font-medium whitespace-nowrap; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  main { margin: 0 !important; padding: 0 !important; }
+  body { background: #fff; }
+  .card { border: 0; padding: 0; }
+}
