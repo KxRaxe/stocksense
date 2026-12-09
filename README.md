@@ -3,7 +3,7 @@
 AI-assisted inventory forecasting and replenishment for small and medium enterprises (SMEs) in Mandaue City.
 Plain PHP + MySQL/MariaDB. It runs on XAMPP with no framework, Composer, or npm.
 
-- **Install, run, and test:** [Student guide](docs/student-guide.html)
+- **Install, run, and test:** [Student guide](docs/student-guide.html) ([PDF](docs/StockSense-Student-Guide.pdf))
 - **Specification and plan:** [SPEC.md](SPEC.md), [tasks/plan.md](tasks/plan.md), [tasks/todo.md](tasks/todo.md)
 
 ## Quick start (XAMPP)

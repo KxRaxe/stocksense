@@ -33,7 +33,7 @@
 
 ## Phase 4b: Student guide
 - [x] G1 docs/student-guide.html with exact KPI values
-- [ ] G1 Screenshots in docs/img and docs/StockSense-Student-Guide.pdf
+- [x] G1 Screenshots in docs/img and docs/StockSense-Student-Guide.pdf
 - [ ] G2 Fresh-install drill through phpMyAdmin
 
 ## Phase 5: Ownership
@@ -41,4 +41,4 @@
 - [ ] O2 Disclosure note to the adviser
 
 ## Decisions
-- Objective 2 reworded (Dec 9): the forecast module measures and reports regression MAE against a 4-week moving-average baseline, with no claim that regression wins. On the demo data: regression 6.29, moving average 5.90 units/week.
+- Objective 2 reworded (Dec 9): the forecast module measures and reports regression MAE against a 4-week moving-average baseline, with no claim that regression wins. On a fresh demo import: regression 5.76, moving average 5.88 units/week (the earlier 6.29 vs 5.90 came from an already-modified test database).
