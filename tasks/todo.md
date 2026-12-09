@@ -40,5 +40,5 @@
 - [ ] O1 Module walkthroughs per proponent
 - [ ] O2 Disclosure note to the adviser
 
-## Open question
-- On the demo data, the backtest MAE of linear regression (6.29) is slightly worse than the 4-week moving average (5.90). Objective 2 says regression should beat the baseline; decide whether to reword the objective or test on real store data before the manuscript claims it.
+## Decisions
+- Objective 2 reworded (Dec 9): the forecast module measures and reports regression MAE against a 4-week moving-average baseline, with no claim that regression wins. On the demo data: regression 6.29, moving average 5.90 units/week.
