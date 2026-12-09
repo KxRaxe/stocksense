@@ -2,8 +2,8 @@
 // Login session, role checks, and CSRF protection. Every page requires this file first.
 require_once __DIR__ . '/functions.php';
 
-// Inventory Staff < Manager < Owner. A higher role can do everything a lower one can.
-const ROLE_LEVELS = ['Inventory Staff' => 1, 'Manager' => 2, 'Owner' => 3];
+// Two roles, as in a typical SME: the Owner runs the store and can do everything; Inventory Staff handle stock and sales.
+const ROLE_LEVELS = ['Inventory Staff' => 1, 'Owner' => 2];
 
 if (empty($_SESSION['csrf'])) {
     $_SESSION['csrf'] = bin2hex(random_bytes(16));

@@ -1,7 +1,7 @@
 <?php
-// Supplier Management (Manager).
+// Supplier Management (Owner).
 require __DIR__ . '/includes/auth.php';
-require_role('Manager');
+require_role('Owner');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = (int) post('supplier_id');

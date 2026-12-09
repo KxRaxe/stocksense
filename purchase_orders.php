@@ -1,12 +1,12 @@
 <?php
 // Purchase Order Management: list POs and create new Draft POs.
-// Inventory Staff can view the list to find deliveries to receive; Managers create POs.
+// Inventory Staff can view the list to find deliveries to receive; the Owner creates POs.
 require __DIR__ . '/includes/auth.php';
 require __DIR__ . '/includes/po.php';
 $me = require_role('Inventory Staff');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    require_role('Manager');
+    require_role('Owner');
     $items = [];
     $costs = rows('SELECT product_id, unit_cost FROM products');
     $costs = array_column($costs, 'unit_cost', 'product_id');
@@ -40,8 +40,8 @@ $status = $_GET['status'] ?? '';
 $pos = rows('SELECT po.*, s.supplier_name, u.full_name FROM purchase_orders po
              JOIN suppliers s ON s.supplier_id = po.supplier_id JOIN users u ON u.user_id = po.created_by
              WHERE (? = "" OR po.status = ?) ORDER BY po.po_id DESC', [$status, $status]);
-$manager = has_role('Manager');
-$new = $manager && isset($_GET['new']);
+$owner = has_role('Owner');
+$new = $owner && isset($_GET['new']);
 if ($new) {
     $suppliers = rows("SELECT * FROM suppliers WHERE status = 'Active' ORDER BY supplier_name");
     $products = rows("SELECT p.*, s.supplier_name FROM products p LEFT JOIN suppliers s ON s.supplier_id = p.supplier_id
@@ -91,7 +91,7 @@ require __DIR__ . '/includes/header.php';
         <?php foreach (PO_STATUSES as $st): ?><option <?= selected($st, $status) ?>><?= e($st) ?></option><?php endforeach; ?>
       </select>
     </form>
-    <?php if ($manager && !$new): ?><a class="btn ml-auto" href="?new=1">New purchase order</a><?php endif; ?>
+    <?php if ($owner && !$new): ?><a class="btn ml-auto" href="?new=1">New purchase order</a><?php endif; ?>
   </div>
   <table class="table">
     <tr><th>PO number</th><th>Supplier</th><th>Order date</th><th>Expected</th><th class="text-right">Total</th><th>Status</th><th>Created by</th><th></th></tr>

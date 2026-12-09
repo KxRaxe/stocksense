@@ -14,7 +14,7 @@ if (has_role('Owner')) {
 }
 $low = rows("SELECT sku, product_name, stock_on_hand, reorder_level, unit FROM products
              WHERE status = 'Active' AND stock_on_hand <= reorder_level ORDER BY stock_on_hand - reorder_level LIMIT 10");
-$trend = has_role('Manager') ? rows('SELECT sale_date, SUM(total_amount) AS amount FROM sales
+$trend = has_role('Owner') ? rows('SELECT sale_date, SUM(total_amount) AS amount FROM sales
              WHERE sale_date > CURDATE() - INTERVAL 30 DAY GROUP BY sale_date ORDER BY sale_date') : [];
 
 $title = 'Dashboard';
@@ -40,7 +40,7 @@ require __DIR__ . '/includes/header.php';
       <?php endforeach; ?>
       <?php if (!$low): ?><tr><td colspan="4" class="text-center text-slate-500">No low-stock products.</td></tr><?php endif; ?>
     </table>
-    <?php if ($low && has_role('Manager')): ?><a class="btn mt-3" href="recommendations.php">See replenishment recommendations</a><?php endif; ?>
+    <?php if ($low && has_role('Owner')): ?><a class="btn mt-3" href="recommendations.php">See replenishment recommendations</a><?php endif; ?>
   </div>
   <?php if ($trend): ?>
   <div class="card">

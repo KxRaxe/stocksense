@@ -1,7 +1,7 @@
 <?php
-// Category Management (Manager): five default categories, plus any the SME adds.
+// Category Management (Owner): five default categories, plus any the SME adds.
 require __DIR__ . '/includes/auth.php';
-require_role('Manager');
+require_role('Owner');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = (int) post('category_id');

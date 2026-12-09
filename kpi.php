@@ -1,8 +1,8 @@
 <?php
-// KPI Dashboard (Manager): replenishment cycle time, invoice compliance, PO defect rate, and PO status counts.
+// KPI Dashboard (Owner): replenishment cycle time, invoice compliance, PO defect rate, and PO status counts.
 require __DIR__ . '/includes/auth.php';
 require __DIR__ . '/includes/kpi.php';
-require_role('Manager');
+require_role('Owner');
 
 $from = $_GET['from'] ?? date('Y-m-d', strtotime('-90 days'));
 $to = $_GET['to'] ?? date('Y-m-d');

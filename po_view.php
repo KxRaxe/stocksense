@@ -14,8 +14,7 @@ if (!$po) {
     redirect('purchase_orders.php');
 }
 
-// Who may press each status button. Partially/Fully Received are set by receiving only.
-$button_role = ['Approved' => 'Owner', 'Rejected' => 'Owner'];
+// Status buttons are for the Owner. Partially/Fully Received are set by receiving only.
 $labels = ['Pending Approval' => 'Submit for Approval', 'Approved' => 'Approve', 'Rejected' => 'Reject',
            'Sent to Supplier' => 'Mark as Sent to Supplier', 'Confirmed' => 'Mark as Confirmed by Supplier',
            'Closed' => 'Close PO', 'Cancelled' => 'Cancel PO'];
@@ -29,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (in_array($to, PO_AUTO_STATUSES, true)) {
                 throw new RuntimeException('That status is set by recording a delivery.');
             }
-            require_role($button_role[$to] ?? 'Manager');
+            require_role('Owner');
             change_status($id, $to, $me['user_id'], post('remarks'));
             $msg = "Purchase order is now $to.";
         } elseif ($action === 'receive') {
@@ -44,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             receive_po($id, $lines, $me['user_id'], $date, post('remarks'));
             $msg = 'Delivery recorded and stock updated.';
         } elseif ($action === 'invoice') {
-            require_role('Manager');
+            require_role('Owner');
             $ok = record_invoice($id, post('invoice_number'), post('invoice_date'), (float) post('invoice_amount'), $me['user_id'], post('remarks'));
             $msg = $ok ? 'Invoice recorded. It matches the received amount (compliant).' : 'Invoice recorded but flagged NON-COMPLIANT: it does not match the received amount.';
         } else {
@@ -69,12 +68,12 @@ $invoice = row('SELECT * FROM supplier_invoices WHERE po_id = ?', [$id]);
 
 $buttons = [];
 foreach (PO_TRANSITIONS[$po['status']] as $to) {
-    if (!in_array($to, PO_AUTO_STATUSES, true) && has_role($button_role[$to] ?? 'Manager')) {
+    if (!in_array($to, PO_AUTO_STATUSES, true) && has_role('Owner')) {
         $buttons[] = $to;
     }
 }
 $can_receive = in_array($po['status'], ['Confirmed', 'Partially Received'], true);
-$can_invoice = !$invoice && in_array($po['status'], PO_AUTO_STATUSES, true) && has_role('Manager');
+$can_invoice = !$invoice && in_array($po['status'], PO_AUTO_STATUSES, true) && has_role('Owner');
 
 $title = 'Purchase Order ' . $po['po_number'];
 require __DIR__ . '/includes/header.php';

@@ -10,16 +10,16 @@ $menu = [
         ['Inventory', 'inventory.php', 'Inventory Staff'],
         ['Sales', 'sales.php', 'Inventory Staff'],
         ['Import Sales', 'sales_import.php', 'Inventory Staff'],
-        ['Categories', 'categories.php', 'Manager'],
+        ['Categories', 'categories.php', 'Owner'],
     ],
     'Purchasing' => [
         ['Purchase Orders', 'purchase_orders.php', 'Inventory Staff'],
-        ['Suppliers', 'suppliers.php', 'Manager'],
+        ['Suppliers', 'suppliers.php', 'Owner'],
     ],
     'Analytics' => [
-        ['Sales Forecast', 'forecast.php', 'Manager'],
-        ['Recommendations', 'recommendations.php', 'Manager'],
-        ['KPI Dashboard', 'kpi.php', 'Manager'],
+        ['Sales Forecast', 'forecast.php', 'Owner'],
+        ['Recommendations', 'recommendations.php', 'Owner'],
+        ['KPI Dashboard', 'kpi.php', 'Owner'],
     ],
     'Admin' => [
         ['Users', 'users.php', 'Owner'],

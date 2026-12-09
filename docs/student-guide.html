@@ -51,8 +51,7 @@
 <h3>A3. Demo accounts</h3>
 <table>
   <tr><th>Username</th><th>Password</th><th>Role</th><th>Can do</th></tr>
-  <tr><td>owner</td><td>password</td><td>Owner</td><td>Users, approve or reject purchase orders, plus everything a Manager can do</td></tr>
-  <tr><td>manager</td><td>password</td><td>Manager</td><td>Categories, products, suppliers, forecast, recommendations, purchase orders, invoices, KPI dashboard, all reports</td></tr>
+  <tr><td>owner</td><td>password</td><td>Owner</td><td>Everything: users, categories, products, suppliers, forecast, recommendations, purchase orders (including approval), invoices, KPI dashboard, all reports</td></tr>
   <tr><td>staff</td><td>password</td><td>Inventory Staff</td><td>View products, record and import sales, adjust stock, receive deliveries, inventory report</td></tr>
 </table>
 
@@ -89,15 +88,15 @@ C:\xampp\php\php.exe tests\run.php</pre>
   <tr><td>B1-03</td><td>Run the logic tests (A4).</td><td><code>All checks passed</code>.</td><td class="pf"></td><td class="rm"></td></tr>
 </table>
 
-<figure><img src="img/02-dashboard.png" alt="Dashboard (Manager) with low-stock alerts and the last 30 days of sales."><figcaption>Figure 2. Dashboard (Manager) with low-stock alerts and the last 30 days of sales.</figcaption></figure>
+<figure><img src="img/02-dashboard.png" alt="Dashboard (Owner) with low-stock alerts and the last 30 days of sales."><figcaption>Figure 2. Dashboard (Owner) with low-stock alerts and the last 30 days of sales.</figcaption></figure>
 
 <h3>B2. Login and account</h3>
 <table>
   <tr><th>ID</th><th>Steps</th><th>Expected result</th><th>Pass/Fail</th><th>Remarks</th></tr>
-  <tr><td>B2-01</td><td>Log in as manager with password <code>wrong</code>.</td><td>"Invalid username or password" message; still on the login page.</td><td class="pf"></td><td class="rm"></td></tr>
-  <tr><td>B2-02</td><td>Log in as manager / password.</td><td>Dashboard opens; top right shows "Store Manager · Manager".</td><td class="pf"></td><td class="rm"></td></tr>
+  <tr><td>B2-01</td><td>Log in as staff with password <code>wrong</code>.</td><td>"Invalid username or password" message; still on the login page.</td><td class="pf"></td><td class="rm"></td></tr>
+  <tr><td>B2-02</td><td>Log in as staff / password.</td><td>Dashboard opens; top right shows "Stock Clerk · Inventory Staff".</td><td class="pf"></td><td class="rm"></td></tr>
   <tr><td>B2-03</td><td>My Account &rarr; change password with a wrong current password.</td><td>"Your current password is wrong."</td><td class="pf"></td><td class="rm"></td></tr>
-  <tr><td>B2-04</td><td>Change the password to <code>newpass123</code> (correct current password). Log out, log in with the new password.</td><td>"Password changed." The new password works and the old one does not.</td><td class="pf"></td><td class="rm"></td></tr>
+  <tr><td>B2-04</td><td>Change the password to <code>newpass123</code> (correct current password). Log out, log in with the new password. Then change it back to <code>password</code>.</td><td>"Password changed." The new password works and the old one does not.</td><td class="pf"></td><td class="rm"></td></tr>
   <tr><td>B2-05</td><td>Click Log out, then press the browser's Back button and refresh.</td><td>The login page appears; no data is shown.</td><td class="pf"></td><td class="rm"></td></tr>
 </table>
 
@@ -106,7 +105,7 @@ C:\xampp\php\php.exe tests\run.php</pre>
   <tr><th>ID</th><th>Steps</th><th>Expected result</th><th>Pass/Fail</th><th>Remarks</th></tr>
   <tr><td>B3-01</td><td>Log in as staff. Look at the left menu.</td><td>No Categories, Suppliers, Sales Forecast, Recommendations, KPI Dashboard, or Users.</td><td class="pf"></td><td class="rm"></td></tr>
   <tr><td>B3-02</td><td>As staff, type <code>http://localhost/stocksense/kpi.php</code> in the address bar.</td><td>"403: Access denied" page.</td><td class="pf"></td><td class="rm"></td></tr>
-  <tr><td>B3-03</td><td>As manager, open <code>users.php</code>.</td><td>"403: Access denied".</td><td class="pf"></td><td class="rm"></td></tr>
+  <tr><td>B3-03</td><td>As staff, open <code>users.php</code>.</td><td>"403: Access denied".</td><td class="pf"></td><td class="rm"></td></tr>
   <tr><td>B3-04</td><td>As staff, open Reports.</td><td>Only the Inventory Report button is shown.</td><td class="pf"></td><td class="rm"></td></tr>
 </table>
 
@@ -122,7 +121,7 @@ C:\xampp\php\php.exe tests\run.php</pre>
   <tr><td>B4-05</td><td>As owner, look at your own row.</td><td>No Deactivate button for yourself.</td><td class="pf"></td><td class="rm"></td></tr>
 </table>
 
-<h3>B5. Categories (Manager)</h3>
+<h3>B5. Categories (Owner)</h3>
 <table>
   <tr><th>ID</th><th>Steps</th><th>Expected result</th><th>Pass/Fail</th><th>Remarks</th></tr>
   <tr><td>B5-01</td><td>Open Categories.</td><td>Five Default categories: Food and Beverages, Personal Care, Household and Cleaning, School and Office Supplies, Hardware and Construction.</td><td class="pf"></td><td class="rm"></td></tr>
@@ -134,7 +133,7 @@ C:\xampp\php\php.exe tests\run.php</pre>
 
 <figure><img src="img/03-categories.png" alt="Category Management: the five default categories."><figcaption>Figure 4. Category Management: the five default categories.</figcaption></figure>
 
-<h3>B6. Suppliers (Manager)</h3>
+<h3>B6. Suppliers (Owner)</h3>
 <table>
   <tr><th>ID</th><th>Steps</th><th>Expected result</th><th>Pass/Fail</th><th>Remarks</th></tr>
   <tr><td>B6-01</td><td>Add supplier "Test Pet Supply", lead time 3 days.</td><td>"Supplier added." Shows 3 days, Active.</td><td class="pf"></td><td class="rm"></td></tr>
@@ -145,7 +144,7 @@ C:\xampp\php\php.exe tests\run.php</pre>
 <h3>B7. Products</h3>
 <table>
   <tr><th>ID</th><th>Steps</th><th>Expected result</th><th>Pass/Fail</th><th>Remarks</th></tr>
-  <tr><td>B7-01</td><td>As manager, add SKU <code>PET-001</code> "Dog Food 1kg", cost 150, price 190, opening stock 20.</td><td>"Product added." On hand 20; Inventory shows an Initial movement of +20.</td><td class="pf"></td><td class="rm"></td></tr>
+  <tr><td>B7-01</td><td>As owner, add SKU <code>PET-001</code> "Dog Food 1kg", cost 150, price 190, opening stock 20.</td><td>"Product added." On hand 20; Inventory shows an Initial movement of +20.</td><td class="pf"></td><td class="rm"></td></tr>
   <tr><td>B7-02</td><td>Add another product with SKU <code>PET-001</code>.</td><td>"That SKU is already used by another product."</td><td class="pf"></td><td class="rm"></td></tr>
   <tr><td>B7-03</td><td>Search "noodles".</td><td>Only FB-001 Instant Noodles 55g.</td><td class="pf"></td><td class="rm"></td></tr>
   <tr><td>B7-04</td><td>As staff, open Products.</td><td>List and search work; no Add form and no Edit buttons.</td><td class="pf"></td><td class="rm"></td></tr>
@@ -172,7 +171,7 @@ C:\xampp\php\php.exe tests\run.php</pre>
 
 <figure><img src="img/06-import-errors.png" alt="Importing sales-sample-with-errors.csv: nothing is imported and every bad row is listed."><figcaption>Figure 6. Importing sales-sample-with-errors.csv: nothing is imported and every bad row is listed.</figcaption></figure>
 
-<h3>B10. Sales forecast (Manager)</h3>
+<h3>B10. Sales forecast (Owner)</h3>
 <table>
   <tr><th>ID</th><th>Steps</th><th>Expected result</th><th>Pass/Fail</th><th>Remarks</th></tr>
   <tr><td>B10-01</td><td>Open Sales Forecast and click <strong>Generate Forecast</strong>.</td><td>"Forecast generated for 30 products." (31 if you added PET-001). Each product shows 4 weekly values and a total.</td><td class="pf"></td><td class="rm"></td></tr>
@@ -184,7 +183,7 @@ C:\xampp\php\php.exe tests\run.php</pre>
 
 <figure><img src="img/07-forecast.png" alt="Sales Forecast after Generate Forecast: error cards, the FB-001 chart, and the forecast table."><figcaption>Figure 7. Sales Forecast after Generate Forecast: error cards, the FB-001 chart, and the forecast table.</figcaption></figure>
 
-<h3>B11. Recommendations &rarr; Draft PO (Manager)</h3>
+<h3>B11. Recommendations &rarr; Draft PO (Owner)</h3>
 <table>
   <tr><th>ID</th><th>Steps</th><th>Expected result</th><th>Pass/Fail</th><th>Remarks</th></tr>
   <tr><td>B11-01</td><td>Open Recommendations (after B10-01).</td><td>Rows sorted High, then Medium, then Low risk. FB-006 Soy Sauce (0 on hand) is High.</td><td class="pf"></td><td class="rm"></td></tr>
@@ -197,12 +196,12 @@ C:\xampp\php\php.exe tests\run.php</pre>
 <h3>B12. Purchase order lifecycle</h3>
 <table>
   <tr><th>ID</th><th>Steps</th><th>Expected result</th><th>Pass/Fail</th><th>Remarks</th></tr>
-  <tr><td>B12-01</td><td>As manager, Purchase Orders &rarr; New purchase order: supplier Mandaue Food Distributors, 2 items. Save as Draft.</td><td>"Draft purchase order created." The PO page shows status Draft and a history row "Created".</td><td class="pf"></td><td class="rm"></td></tr>
-  <tr><td>B12-02</td><td>Click <strong>Submit for Approval</strong>.</td><td>Status Pending Approval. Manager sees "Waiting for the Owner's approval" and no Approve button.</td><td class="pf"></td><td class="rm"></td></tr>
-  <tr><td>B12-03</td><td>Log in as owner, open the PO, click <strong>Approve</strong>.</td><td>Status Approved; "Approved by: Store Owner".</td><td class="pf"></td><td class="rm"></td></tr>
-  <tr><td>B12-04</td><td>As manager, click <strong>Mark as Sent to Supplier</strong>, then <strong>Mark as Confirmed by Supplier</strong>.</td><td>Status Confirmed. The Receive delivery form appears.</td><td class="pf"></td><td class="rm"></td></tr>
+  <tr><td>B12-01</td><td>As owner, Purchase Orders &rarr; New purchase order: supplier Mandaue Food Distributors, 2 items. Save as Draft.</td><td>"Draft purchase order created." The PO page shows status Draft and a history row "Created".</td><td class="pf"></td><td class="rm"></td></tr>
+  <tr><td>B12-02</td><td>Click <strong>Submit for Approval</strong>.</td><td>Status Pending Approval. Approve and Reject buttons appear; staff opening the PO see "Waiting for the Owner's approval" instead.</td><td class="pf"></td><td class="rm"></td></tr>
+  <tr><td>B12-03</td><td>Click <strong>Approve</strong>.</td><td>Status Approved; "Approved by: Store Owner".</td><td class="pf"></td><td class="rm"></td></tr>
+  <tr><td>B12-04</td><td>As owner, click <strong>Mark as Sent to Supplier</strong>, then <strong>Mark as Confirmed by Supplier</strong>.</td><td>Status Confirmed. The Receive delivery form appears.</td><td class="pf"></td><td class="rm"></td></tr>
   <tr><td>B12-05</td><td>As owner, open PO-00010 (Pending Approval) and click <strong>Reject</strong> with no remarks.</td><td>"Give a reason for rejecting the purchase order." Then reject with a reason: status Rejected, no more buttons.</td><td class="pf"></td><td class="rm"></td></tr>
-  <tr><td>B12-06</td><td>As manager, open PO-00009 (Approved) and click <strong>Cancel PO</strong>.</td><td>A confirmation asks first; then status Cancelled.</td><td class="pf"></td><td class="rm"></td></tr>
+  <tr><td>B12-06</td><td>As owner, open PO-00009 (Approved) and click <strong>Cancel PO</strong>.</td><td>A confirmation asks first; then status Cancelled.</td><td class="pf"></td><td class="rm"></td></tr>
   <tr><td>B12-07</td><td>Check the Status history table of the PO from B12-01.</td><td>One row per change, in order, with who and when.</td><td class="pf"></td><td class="rm"></td></tr>
 </table>
 
@@ -222,7 +221,7 @@ C:\xampp\php\php.exe tests\run.php</pre>
 <h3>B14. Supplier invoices</h3>
 <table>
   <tr><th>ID</th><th>Steps</th><th>Expected result</th><th>Pass/Fail</th><th>Remarks</th></tr>
-  <tr><td>B14-01</td><td>As manager, open PO-00005 (Fully Received). Click <strong>Close PO</strong>.</td><td>"Record the supplier invoice before closing the purchase order."</td><td class="pf"></td><td class="rm"></td></tr>
+  <tr><td>B14-01</td><td>As owner, open PO-00005 (Fully Received). Click <strong>Close PO</strong>.</td><td>"Record the supplier invoice before closing the purchase order."</td><td class="pf"></td><td class="rm"></td></tr>
   <tr><td>B14-02</td><td>Record invoice <code>SI-2001</code>, amount <code>2100.50</code> (expected ₱2,100.00).</td><td>"Invoice recorded. … (compliant)." Badge Compliant.</td><td class="pf"></td><td class="rm"></td></tr>
   <tr><td>B14-03</td><td>Click <strong>Close PO</strong>.</td><td>Status Closed.</td><td class="pf"></td><td class="rm"></td></tr>
   <tr><td>B14-04</td><td>On the PO from B13, record an invoice ₱50 more than the expected amount shown.</td><td>"…flagged NON-COMPLIANT…" Badge Non-Compliant.</td><td class="pf"></td><td class="rm"></td></tr>
@@ -234,7 +233,7 @@ C:\xampp\php\php.exe tests\run.php</pre>
 <div class="note">Run these right after a <strong>fresh import</strong> (A5), before any test that changes purchase orders. The demo dates are relative to the import day, so these values are the same on any day.</div>
 <table>
   <tr><th>ID</th><th>Steps</th><th>Expected result</th><th>Pass/Fail</th><th>Remarks</th></tr>
-  <tr><td>B15-01</td><td>As manager, open KPI Dashboard (default period: last 90 days, all suppliers).</td><td>Replenishment Cycle Time <strong>6.40 days</strong> (Met). Invoice Compliance Rate <strong>75.00%</strong> (Not met). PO Defect Rate <strong>33.33%</strong> (Not met).</td><td class="pf"></td><td class="rm"></td></tr>
+  <tr><td>B15-01</td><td>As owner, open KPI Dashboard (default period: last 90 days, all suppliers).</td><td>Replenishment Cycle Time <strong>6.40 days</strong> (Met). Invoice Compliance Rate <strong>75.00%</strong> (Not met). PO Defect Rate <strong>33.33%</strong> (Not met).</td><td class="pf"></td><td class="rm"></td></tr>
   <tr><td>B15-02</td><td>Check the status cards.</td><td>Draft 1, Pending Approval 1, Approved 1, Sent to Supplier 1, Confirmed 1, Partially Received 1, Fully Received 2, Closed 3, Rejected 1, Cancelled 1. The bar chart matches.</td><td class="pf"></td><td class="rm"></td></tr>
   <tr><td>B15-03</td><td>Pick supplier Mandaue Food Distributors and Apply.</td><td>Cycle Time 6.00 days, Compliance 100.00%, Defect Rate 0.00%.</td><td class="pf"></td><td class="rm"></td></tr>
   <tr><td>B15-04</td><td>Hand check: cycle times 6, 9, 5, 8, 4 days &rarr; 32 ÷ 5; compliant invoices 3 of 4; POs with defects 2 of 6 with deliveries.</td><td>Matches B15-01.</td><td class="pf"></td><td class="rm"></td></tr>
@@ -246,7 +245,7 @@ C:\xampp\php\php.exe tests\run.php</pre>
 <table>
   <tr><th>ID</th><th>Steps</th><th>Expected result</th><th>Pass/Fail</th><th>Remarks</th></tr>
   <tr><td>B16-01</td><td>Reports &rarr; Inventory Report &rarr; Print Report.</td><td>Print preview shows the table and total stock value, without the menu or buttons.</td><td class="pf"></td><td class="rm"></td></tr>
-  <tr><td>B16-02</td><td>As manager, Sales Report for this month &rarr; Print.</td><td>Units and amounts per product with totals.</td><td class="pf"></td><td class="rm"></td></tr>
+  <tr><td>B16-02</td><td>As owner, Sales Report for this month &rarr; Print.</td><td>Units and amounts per product with totals.</td><td class="pf"></td><td class="rm"></td></tr>
   <tr><td>B16-03</td><td>Purchasing Report for the last 3 months &rarr; Print.</td><td>Every PO in the period with status and invoice result.</td><td class="pf"></td><td class="rm"></td></tr>
   <tr><td>B16-04</td><td>KPI Dashboard &rarr; Print KPI Report; a PO page &rarr; Print.</td><td>Clean printouts without the menu.</td><td class="pf"></td><td class="rm"></td></tr>
 </table>
@@ -258,7 +257,7 @@ C:\xampp\php\php.exe tests\run.php</pre>
   <tr><th>ID</th><th>Steps</th><th>Expected result</th><th>Pass/Fail</th><th>Remarks</th></tr>
   <tr><td>B17-01</td><td>As staff, open <code>recommendations.php</code> and <code>users.php</code> by typing the URL.</td><td>403 page for both.</td><td class="pf"></td><td class="rm"></td></tr>
   <tr><td>B17-02</td><td>In Products search, type <code>' OR 1=1 -- </code> and search.</td><td>"No products found." No database error.</td><td class="pf"></td><td class="rm"></td></tr>
-  <tr><td>B17-03</td><td>As manager, add a product named <code>&lt;script&gt;alert(1)&lt;/script&gt;</code>.</td><td>The name shows as plain text in the list; no pop-up appears.</td><td class="pf"></td><td class="rm"></td></tr>
+  <tr><td>B17-03</td><td>As owner, add a product named <code>&lt;script&gt;alert(1)&lt;/script&gt;</code>.</td><td>The name shows as plain text in the list; no pop-up appears.</td><td class="pf"></td><td class="rm"></td></tr>
   <tr><td>B17-04</td><td>Log out and open <code>dashboard.php</code> directly.</td><td>Redirected to the login page.</td><td class="pf"></td><td class="rm"></td></tr>
 </table>
 

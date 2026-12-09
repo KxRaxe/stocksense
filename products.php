@@ -1,10 +1,10 @@
 <?php
-// Product Management. Everyone can view and search; Managers add, edit, and deactivate.
+// Product Management. Everyone can view and search; the Owner adds, edits, and deactivates.
 require __DIR__ . '/includes/auth.php';
 $me = require_role('Inventory Staff');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    require_role('Manager');
+    require_role('Owner');
     $id = (int) post('product_id');
     if (post('action') === 'toggle') {
         q("UPDATE products SET status = IF(status = 'Active', 'Inactive', 'Active') WHERE product_id = ?", [$id]);
@@ -46,12 +46,12 @@ $products = rows('SELECT p.*, c.category_name, s.supplier_name FROM products p
 $categories = rows('SELECT * FROM categories ORDER BY category_name');
 $suppliers = rows("SELECT * FROM suppliers WHERE status = 'Active' ORDER BY supplier_name");
 $edit = isset($_GET['edit']) ? row('SELECT * FROM products WHERE product_id = ?', [(int) $_GET['edit']]) : null;
-$manager = has_role('Manager');
+$owner = has_role('Owner');
 
 $title = 'Products';
 require __DIR__ . '/includes/header.php';
 ?>
-<div class="grid gap-4 <?= $manager ? 'xl:grid-cols-4' : '' ?>">
+<div class="grid gap-4 <?= $owner ? 'xl:grid-cols-4' : '' ?>">
   <div class="card overflow-x-auto xl:col-span-3">
     <form class="no-print mb-3 flex flex-wrap gap-2">
       <input class="input max-w-xs" name="q" value="<?= e($search) ?>" placeholder="Search SKU or name">
@@ -62,7 +62,7 @@ require __DIR__ . '/includes/header.php';
       <button class="btn btn-light">Search</button>
     </form>
     <table class="table">
-      <tr><th>SKU</th><th>Product</th><th>Category</th><th>Supplier</th><th class="text-right">Cost</th><th class="text-right">Price</th><th class="text-right">On hand</th><th class="text-right">Reorder</th><th>Status</th><?= $manager ? '<th></th>' : '' ?></tr>
+      <tr><th>SKU</th><th>Product</th><th>Category</th><th>Supplier</th><th class="text-right">Cost</th><th class="text-right">Price</th><th class="text-right">On hand</th><th class="text-right">Reorder</th><th>Status</th><?= $owner ? '<th></th>' : '' ?></tr>
       <?php foreach ($products as $p): ?>
       <tr>
         <td class="font-mono text-xs"><?= e($p['sku']) ?></td>
@@ -74,7 +74,7 @@ require __DIR__ . '/includes/header.php';
         <td class="text-right <?= $p['stock_on_hand'] <= $p['reorder_level'] ? 'font-semibold text-red-700' : '' ?>"><?= (int) $p['stock_on_hand'] ?> <?= e($p['unit']) ?></td>
         <td class="text-right"><?= (int) $p['reorder_level'] ?></td>
         <td><?= badge($p['status']) ?></td>
-        <?php if ($manager): ?>
+        <?php if ($owner): ?>
         <td class="whitespace-nowrap">
           <a class="btn btn-light btn-sm" href="?edit=<?= $p['product_id'] ?>">Edit</a>
           <form method="post" class="inline">
@@ -88,7 +88,7 @@ require __DIR__ . '/includes/header.php';
       <?php if (!$products): ?><tr><td colspan="10" class="text-center text-slate-500">No products found.</td></tr><?php endif; ?>
     </table>
   </div>
-  <?php if ($manager): ?>
+  <?php if ($owner): ?>
   <form method="post" class="card self-start">
     <?= csrf_field() ?>
     <input type="hidden" name="product_id" value="<?= e($edit['product_id'] ?? 0) ?>">

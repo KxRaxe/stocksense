@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $edit = isset($_GET['edit']) ? row('SELECT * FROM users WHERE user_id = ?', [(int) $_GET['edit']]) : null;
-$users = rows('SELECT * FROM users ORDER BY FIELD(role, "Owner", "Manager", "Inventory Staff"), full_name');
+$users = rows('SELECT * FROM users ORDER BY FIELD(role, "Owner", "Inventory Staff"), full_name');
 
 $title = 'Users';
 require __DIR__ . '/includes/header.php';

@@ -1,9 +1,9 @@
 <?php
-// Replenishment Recommendation (Manager): risk level and suggested order per product.
-// The Manager picks rows and creates Draft POs (one per supplier). The system never orders by itself.
+// Replenishment Recommendation (Owner): risk level and suggested order per product.
+// The Owner picks rows and creates Draft POs (one per supplier). The system never orders by itself.
 require __DIR__ . '/includes/auth.php';
 require __DIR__ . '/includes/replenish.php';
-$me = require_role('Manager');
+$me = require_role('Owner');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $picked = array_map('intval', (array) post('pick', []));

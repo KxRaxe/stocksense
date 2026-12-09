@@ -9,7 +9,7 @@ CREATE TABLE users (
   full_name     VARCHAR(100) NOT NULL,
   username      VARCHAR(50)  NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
-  role          ENUM('Owner','Manager','Inventory Staff') NOT NULL,
+  role          ENUM('Owner','Inventory Staff') NOT NULL,
   status        ENUM('Active','Inactive') NOT NULL DEFAULT 'Active',
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;

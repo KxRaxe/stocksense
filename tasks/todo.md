@@ -42,3 +42,4 @@
 
 ## Decisions
 - Objective 2 reworded (Dec 9): the forecast module measures and reports regression MAE against a 4-week moving-average baseline, with no claim that regression wins. On a fresh demo import: regression 5.76, moving average 5.88 units/week (the earlier 6.29 vs 5.90 came from an already-modified test database).
+- Roles reduced to Owner and Inventory Staff (Dec 9): SMEs usually have no separate manager, so the Owner does everything the Manager did, including approving POs.

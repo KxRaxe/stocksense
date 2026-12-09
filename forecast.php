@@ -1,8 +1,8 @@
 <?php
-// Sales Forecasting (Manager): generate 4-week forecasts and compare regression with the moving average.
+// Sales Forecasting (Owner): generate 4-week forecasts and compare regression with the moving average.
 require __DIR__ . '/includes/auth.php';
 require __DIR__ . '/includes/forecast.php';
-$me = require_role('Manager');
+$me = require_role('Owner');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $n = generate_forecasts($me['user_id']);

@@ -1,12 +1,12 @@
 <?php
-// Reports: Inventory (everyone), Sales and Purchasing (Manager). Printed from the browser.
+// Reports: Inventory (everyone), Sales and Purchasing (Owner). Printed from the browser.
 require __DIR__ . '/includes/auth.php';
 require_role('Inventory Staff');
 
-$manager = has_role('Manager');
+$owner = has_role('Owner');
 $type = $_GET['type'] ?? 'inventory';
 if ($type !== 'inventory') {
-    require_role('Manager');
+    require_role('Owner');
 }
 $from = $_GET['from'] ?? date('Y-m-01');
 $to = $_GET['to'] ?? date('Y-m-d');
@@ -35,7 +35,7 @@ $title = 'Reports';
 require __DIR__ . '/includes/header.php';
 ?>
 <div class="no-print mb-4 flex flex-wrap items-end gap-2">
-  <?php foreach ($names as $key => $name): if ($key !== 'inventory' && !$manager) continue; ?>
+  <?php foreach ($names as $key => $name): if ($key !== 'inventory' && !$owner) continue; ?>
     <a class="btn <?= $type === $key ? '' : 'btn-light' ?>" href="?type=<?= $key ?>"><?= e($name) ?></a>
   <?php endforeach; ?>
   <?php if ($type !== 'inventory'): ?>
