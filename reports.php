@@ -1,5 +1,5 @@
 <?php
-// Reports: Inventory (everyone), Sales and Purchasing (Owner). Printed from the browser.
+// Reports: Inventory (everyone), Sales (Owner). Printed from the browser.
 require __DIR__ . '/includes/auth.php';
 require_role('Inventory Staff');
 
@@ -18,18 +18,13 @@ if ($type === 'sales') {
     $data = rows('SELECT p.sku, p.product_name, c.category_name, SUM(s.quantity) AS qty, SUM(s.total_amount) AS amount
                   FROM sales s JOIN products p ON p.product_id = s.product_id JOIN categories c ON c.category_id = p.category_id
                   WHERE s.sale_date BETWEEN ? AND ? GROUP BY p.product_id ORDER BY amount DESC', [$from, $to]);
-} elseif ($type === 'purchasing') {
-    $data = rows('SELECT po.po_number, po.order_date, po.status, po.total_amount, s.supplier_name, si.invoice_amount, si.is_compliant
-                  FROM purchase_orders po JOIN suppliers s ON s.supplier_id = po.supplier_id
-                  LEFT JOIN supplier_invoices si ON si.po_id = po.po_id
-                  WHERE po.order_date BETWEEN ? AND ? ORDER BY po.order_date, po.po_id', [$from, $to]);
 } else {
     $type = 'inventory';
     $data = rows("SELECT p.sku, p.product_name, c.category_name, p.unit, p.stock_on_hand, p.reorder_level, p.unit_cost
                   FROM products p JOIN categories c ON c.category_id = p.category_id
                   WHERE p.status = 'Active' ORDER BY c.category_name, p.product_name");
 }
-$names = ['inventory' => 'Inventory Report', 'sales' => 'Sales Report', 'purchasing' => 'Purchasing Report'];
+$names = ['inventory' => 'Inventory Report', 'sales' => 'Sales Report'];
 
 $title = 'Reports';
 require __DIR__ . '/includes/header.php';
@@ -78,17 +73,6 @@ require __DIR__ . '/includes/header.php';
         <td class="text-right font-semibold"><?= money(array_sum(array_column($data, 'amount'))) ?></td></tr>
   </table>
 
-  <?php else: ?>
-  <table class="table">
-    <tr><th>PO number</th><th>Order date</th><th>Supplier</th><th>Status</th><th class="text-right">PO amount</th><th class="text-right">Invoice amount</th><th>Invoice</th></tr>
-    <?php foreach ($data as $r): ?>
-    <tr><td class="font-mono text-xs"><?= e($r['po_number']) ?></td><td><?= e($r['order_date']) ?></td><td><?= e($r['supplier_name']) ?></td>
-        <td><?= e($r['status']) ?></td><td class="text-right"><?= money($r['total_amount']) ?></td>
-        <td class="text-right"><?= $r['invoice_amount'] === null ? '—' : money($r['invoice_amount']) ?></td>
-        <td><?= $r['is_compliant'] === null ? '—' : ($r['is_compliant'] ? 'Compliant' : 'Non-Compliant') ?></td></tr>
-    <?php endforeach; ?>
-    <tr><td colspan="4" class="text-right font-semibold">Total (<?= count($data) ?> POs)</td><td class="text-right font-semibold"><?= money(array_sum(array_column($data, 'total_amount'))) ?></td><td colspan="2"></td></tr>
-  </table>
   <?php endif; ?>
   <?php if (!$data): ?><p class="mt-3 text-sm text-slate-500">No records for this report.</p><?php endif; ?>
 </div>

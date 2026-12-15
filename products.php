@@ -12,22 +12,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect('products.php');
     }
     $sku = post('sku');
-    $supplier = post('supplier_id') === '' ? null : (int) post('supplier_id');
-    $data = [$sku, post('product_name'), (int) post('category_id'), $supplier, post('unit') ?: 'pc',
+    $data = [$sku, post('product_name'), (int) post('category_id'), post('unit') ?: 'pc',
              (float) post('unit_cost'), (float) post('unit_price'), max(0, (int) post('reorder_level'))];
     if ($sku === '' || $data[1] === '' || !$data[2]) {
         flash('SKU, product name, and category are required.', 'error');
     } elseif (val('SELECT COUNT(*) FROM products WHERE sku = ? AND product_id <> ?', [$sku, $id])) {
         flash('That SKU is already used by another product.', 'error');
-    } elseif ($data[5] < 0 || $data[6] < 0) {
+    } elseif ($data[4] < 0 || $data[5] < 0) {
         flash('Cost and price cannot be negative.', 'error');
     } elseif ($id) {
-        q('UPDATE products SET sku = ?, product_name = ?, category_id = ?, supplier_id = ?, unit = ?, unit_cost = ?, unit_price = ?, reorder_level = ? WHERE product_id = ?', array_merge($data, [$id]));
+        q('UPDATE products SET sku = ?, product_name = ?, category_id = ?, unit = ?, unit_cost = ?, unit_price = ?, reorder_level = ? WHERE product_id = ?', array_merge($data, [$id]));
         flash('Product updated.');
     } else {
         $stock = max(0, (int) post('stock_on_hand'));
         db()->beginTransaction();
-        q('INSERT INTO products (sku, product_name, category_id, supplier_id, unit, unit_cost, unit_price, reorder_level, stock_on_hand) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', array_merge($data, [$stock]));
+        q('INSERT INTO products (sku, product_name, category_id, unit, unit_cost, unit_price, reorder_level, stock_on_hand) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', array_merge($data, [$stock]));
         q("INSERT INTO stock_movements (product_id, movement_type, quantity, remarks, user_id) VALUES (?, 'Initial', ?, 'Opening stock', ?)",
             [db()->lastInsertId(), $stock, $me['user_id']]);
         db()->commit();
@@ -38,13 +37,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $search = trim($_GET['q'] ?? '');
 $cat = (int) ($_GET['category'] ?? 0);
-$products = rows('SELECT p.*, c.category_name, s.supplier_name FROM products p
+$products = rows('SELECT p.*, c.category_name FROM products p
                   JOIN categories c ON c.category_id = p.category_id
-                  LEFT JOIN suppliers s ON s.supplier_id = p.supplier_id
                   WHERE (p.sku LIKE ? OR p.product_name LIKE ?) AND (? = 0 OR p.category_id = ?)
                   ORDER BY p.status, p.product_name', ["%$search%", "%$search%", $cat, $cat]);
 $categories = rows('SELECT * FROM categories ORDER BY category_name');
-$suppliers = rows("SELECT * FROM suppliers WHERE status = 'Active' ORDER BY supplier_name");
 $edit = isset($_GET['edit']) ? row('SELECT * FROM products WHERE product_id = ?', [(int) $_GET['edit']]) : null;
 $owner = has_role('Owner');
 
@@ -62,13 +59,12 @@ require __DIR__ . '/includes/header.php';
       <button class="btn btn-light">Search</button>
     </form>
     <table class="table">
-      <tr><th>SKU</th><th>Product</th><th>Category</th><th>Supplier</th><th class="text-right">Cost</th><th class="text-right">Price</th><th class="text-right">On hand</th><th class="text-right">Reorder</th><th>Status</th><?= $owner ? '<th></th>' : '' ?></tr>
+      <tr><th>SKU</th><th>Product</th><th>Category</th><th class="text-right">Cost</th><th class="text-right">Price</th><th class="text-right">On hand</th><th class="text-right">Reorder</th><th>Status</th><?= $owner ? '<th></th>' : '' ?></tr>
       <?php foreach ($products as $p): ?>
       <tr>
         <td class="font-mono text-xs"><?= e($p['sku']) ?></td>
         <td><?= e($p['product_name']) ?></td>
         <td><?= e($p['category_name']) ?></td>
-        <td><?= e($p['supplier_name'] ?? '—') ?></td>
         <td class="text-right"><?= money($p['unit_cost']) ?></td>
         <td class="text-right"><?= money($p['unit_price']) ?></td>
         <td class="text-right <?= $p['stock_on_hand'] <= $p['reorder_level'] ? 'font-semibold text-red-700' : '' ?>"><?= (int) $p['stock_on_hand'] ?> <?= e($p['unit']) ?></td>
@@ -85,7 +81,7 @@ require __DIR__ . '/includes/header.php';
         <?php endif; ?>
       </tr>
       <?php endforeach; ?>
-      <?php if (!$products): ?><tr><td colspan="10" class="text-center text-slate-500">No products found.</td></tr><?php endif; ?>
+      <?php if (!$products): ?><tr><td colspan="9" class="text-center text-slate-500">No products found.</td></tr><?php endif; ?>
     </table>
   </div>
   <?php if ($owner): ?>
@@ -100,11 +96,6 @@ require __DIR__ . '/includes/header.php';
     <label class="label">Category</label>
     <select class="input mb-3" name="category_id" required>
       <?php foreach ($categories as $c): ?><option value="<?= $c['category_id'] ?>" <?= selected($c['category_id'], $edit['category_id'] ?? '') ?>><?= e($c['category_name']) ?></option><?php endforeach; ?>
-    </select>
-    <label class="label">Supplier</label>
-    <select class="input mb-3" name="supplier_id">
-      <option value="">None</option>
-      <?php foreach ($suppliers as $s): ?><option value="<?= $s['supplier_id'] ?>" <?= selected($s['supplier_id'], $edit['supplier_id'] ?? '') ?>><?= e($s['supplier_name']) ?></option><?php endforeach; ?>
     </select>
     <div class="grid grid-cols-2 gap-2">
       <div><label class="label">Unit</label><input class="input mb-3" name="unit" value="<?= e($edit['unit'] ?? 'pc') ?>"></div>

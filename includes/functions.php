@@ -88,13 +88,7 @@ function badge(string $status): string
 {
     $colors = [
         'Active' => 'bg-green-100 text-green-800', 'Inactive' => 'bg-slate-200 text-slate-600',
-        'Draft' => 'bg-slate-200 text-slate-700', 'Pending Approval' => 'bg-amber-100 text-amber-800',
-        'Approved' => 'bg-sky-100 text-sky-800', 'Sent to Supplier' => 'bg-indigo-100 text-indigo-800',
-        'Confirmed' => 'bg-blue-100 text-blue-800', 'Partially Received' => 'bg-orange-100 text-orange-800',
-        'Fully Received' => 'bg-teal-100 text-teal-800', 'Closed' => 'bg-green-100 text-green-800',
-        'Rejected' => 'bg-red-100 text-red-800', 'Cancelled' => 'bg-red-100 text-red-800',
         'High' => 'bg-red-100 text-red-800', 'Medium' => 'bg-amber-100 text-amber-800', 'Low' => 'bg-green-100 text-green-800',
-        'Compliant' => 'bg-green-100 text-green-800', 'Non-Compliant' => 'bg-red-100 text-red-800',
     ];
     return '<span class="badge ' . ($colors[$status] ?? 'bg-slate-100 text-slate-700') . '">' . e($status) . '</span>';
 }

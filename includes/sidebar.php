@@ -12,14 +12,9 @@ $menu = [
         ['Import Sales', 'sales_import.php', 'Inventory Staff'],
         ['Categories', 'categories.php', 'Owner'],
     ],
-    'Purchasing' => [
-        ['Purchase Orders', 'purchase_orders.php', 'Inventory Staff'],
-        ['Suppliers', 'suppliers.php', 'Owner'],
-    ],
     'Analytics' => [
         ['Sales Forecast', 'forecast.php', 'Owner'],
         ['Recommendations', 'recommendations.php', 'Owner'],
-        ['KPI Dashboard', 'kpi.php', 'Owner'],
     ],
     'Admin' => [
         ['Users', 'users.php', 'Owner'],

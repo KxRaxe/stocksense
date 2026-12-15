@@ -107,9 +107,8 @@ function generate_forecasts(int $user_id): int
     $ahead = config('forecast_weeks');
     $weekly = weekly_sales_all($weeks);
     $stats = daily_sales_stats($weeks * 7);
-    $on_order = on_order_qty();
-    $products = rows("SELECT p.product_id, p.stock_on_hand, COALESCE(s.lead_time_days, 7) AS lead_time
-                      FROM products p LEFT JOIN suppliers s ON s.supplier_id = p.supplier_id WHERE p.status = 'Active'");
+    $lead_time = config('lead_time_days');
+    $products = rows("SELECT product_id, stock_on_hand FROM products WHERE status = 'Active'");
 
     db()->beginTransaction();
     q('DELETE FROM forecasts');
@@ -121,7 +120,7 @@ function generate_forecasts(int $user_id): int
                 [$id, 1 + 7 * $k, $qty, $f['method'], $user_id]);
         }
         [$max, $avg] = $stats[$id] ?? [0, 0];
-        $r = replenish_calc(array_sum($f['values']), $max, $avg, (int) $p['lead_time'], (int) $p['stock_on_hand'], $on_order[$id] ?? 0);
+        $r = replenish_calc(array_sum($f['values']), $max, $avg, $lead_time, (int) $p['stock_on_hand']);
         q('UPDATE products SET reorder_level = ? WHERE product_id = ?', [(int) ceil(round($r['reorder_point'], 6)), $id]);
     }
     db()->commit();

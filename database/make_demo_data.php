@@ -1,9 +1,9 @@
 <?php
-// Writes 02_demo_data.sql: users, suppliers, 30 products, about 12 months of daily sales,
-// and purchase orders in every status. Run from the project folder:  php database/make_demo_data.php
+// Writes 02_demo_data.sql: users, 30 products, and about 12 months of daily sales.
+// Run from the project folder:  php database/make_demo_data.php
 // The random numbers are seeded, so the output is the same every time.
 // All dates are written as CURDATE() - INTERVAL n DAY, so the data is recent on any import day
-// and the KPI values in the student guide never change.
+// and the figures in the student guide never change.
 
 mt_srand(42);
 $sql = [];
@@ -18,21 +18,6 @@ $sql[] = '-- Import after 01_stocksense.sql. Every account\'s password is: passw
 $sql[] = 'SET NAMES utf8mb4;';
 $sql[] = "INSERT INTO users (user_id, full_name, username, password_hash, role) VALUES\n"
     . "(2, 'Stock Clerk', 'staff', '$hash', 'Inventory Staff');"; // user 1, the Owner, is created by 01_stocksense.sql
-
-// Supplier N supplies category N.
-$suppliers = [
-    [1, 'Mandaue Food Distributors', 5, 'orders@food-distributors.example.com'],
-    [2, 'Cebu Personal Care Supply', 7, 'orders@personal-care.example.com'],
-    [3, 'CleanHome Trading', 6, 'orders@cleanhome.example.com'],
-    [4, 'Visayas School and Office Depot', 4, 'orders@office-depot.example.com'],
-    [5, 'Mandaue Hardware Wholesale', 10, 'orders@hardware-wholesale.example.com'],
-];
-$v = [];
-foreach ($suppliers as [$id, $name, $lead, $email]) {
-    $v[] = "($id, {$str($name)}, 'Sales Desk', '(032) 000-000$id', {$str($email)}, 'Mandaue City, Cebu', $lead)";
-}
-$sql[] = "INSERT INTO suppliers (supplier_id, supplier_name, contact_person, phone, email, address, lead_time_days) VALUES\n" . implode(",\n", $v) . ';';
-$lead_time = array_column($suppliers, 2, 0);
 
 // [sku, name, unit, cost, price, average units sold per day]
 $catalog = [
@@ -60,7 +45,7 @@ $pid = 0;
 foreach ($catalog as $cat => $list) {
     foreach ($list as [$sku, $name, $unit, $cost, $price, $daily]) {
         $pid++;
-        $products[$pid] = compact('sku', 'name', 'unit', 'cost', 'price', 'daily', 'cat') + ['received' => 0];
+        $products[$pid] = compact('sku', 'name', 'unit', 'cost', 'price', 'daily', 'cat');
         $by_cat[$cat][] = $pid;
     }
 }
@@ -79,120 +64,22 @@ foreach ($products as $id => $p) {
     }
 }
 
-// Purchase orders: one for every status. Events: [status or action, days after creation, ...].
-$po_specs = [
-    [1, 80, [['Pending Approval', 0], ['Approved', 1], ['Sent to Supplier', 1], ['Confirmed', 2], ['receive', 6, 'all', 0], ['invoice', 7, 0], ['Closed', 8]]],
-    [2, 70, [['Pending Approval', 0], ['Approved', 0], ['Sent to Supplier', 1], ['Confirmed', 2], ['receive', 9, 'all', 2], ['invoice', 10, 0], ['Closed', 10]]],
-    [3, 50, [['Pending Approval', 0], ['Approved', 1], ['Sent to Supplier', 1], ['Confirmed', 1], ['receive', 5, 'all', 0], ['invoice', 6, 0], ['Closed', 7]]],
-    [4, 40, [['Pending Approval', 0], ['Approved', 1], ['Sent to Supplier', 1], ['Confirmed', 2], ['receive', 4, 'part', 1], ['receive', 8, 'all', 0], ['invoice', 9, 150]]],
-    [5, 20, [['Pending Approval', 0], ['Approved', 1], ['Sent to Supplier', 2], ['Confirmed', 2], ['receive', 4, 'all', 0]]],
-    [1, 12, [['Pending Approval', 0], ['Approved', 0], ['Sent to Supplier', 1], ['Confirmed', 1], ['receive', 5, 'part', 0]]],
-    [2, 8, [['Pending Approval', 0], ['Approved', 1], ['Sent to Supplier', 1], ['Confirmed', 2]]],
-    [3, 6, [['Pending Approval', 0], ['Approved', 1], ['Sent to Supplier', 1]]],
-    [4, 4, [['Pending Approval', 0], ['Approved', 1]]],
-    [5, 3, [['Pending Approval', 0]]],
-    [1, 1, []],
-    [3, 15, [['Pending Approval', 0], ['Rejected', 1, 'Quantity is too high for current demand']]],
-    [2, 25, [['Pending Approval', 0], ['Approved', 1], ['Cancelled', 2, 'Supplier is out of stock']]],
-];
-$po_rows = $item_rows = $hist_rows = $recv_rows = $ri_rows = $inv_rows = $move_rows = [];
-$item_id = $recv_id = 0;
-foreach ($po_specs as $k => [$sup, $n, $events]) {
-    $po_id = $k + 1;
-    $number = sprintf('PO-%05d', $po_id);
-    $items = [];
-    foreach (array_slice($by_cat[$sup], 0, 2) as $prod) {
-        $item_id++;
-        $qty = max(10, (int) round($products[$prod]['daily'] * 14 / 10) * 10);
-        $items[$item_id] = ['product' => $prod, 'qty' => $qty, 'cost' => $products[$prod]['cost'], 'received' => 0, 'defective' => 0];
-    }
-    $status = 'Draft';
-    $approved = $fully = $closed = 'NULL';
-    $hist_rows[] = "($po_id, NULL, 'Draft', 1, {$at($n, 9)}, 'Created')";
-    foreach ($events as $i => $ev) {
-        $when = $n - $ev[1];
-        if ($ev[0] === 'receive') {
-            $recv_id++;
-            $recv_rows[] = "($recv_id, $po_id, {$day($when)}, 2, 'Delivery receipt')";
-            $first = true;
-            foreach ($items as $iid => &$it) {
-                $got = $ev[2] === 'all' ? $it['qty'] - $it['received'] : (int) ceil($it['qty'] / 2);
-                $bad = $first ? $ev[3] : 0;
-                $first = false;
-                $reason = $bad ? ($po_id === 2 ? "'Damaged'" : "'Wrong Item'") : 'NULL';
-                $ri_rows[] = "($recv_id, $iid, $got, $bad, $reason)";
-                $it['received'] += $got;
-                $it['defective'] += $bad;
-                $products[$it['product']]['received'] += $got - $bad;
-                $move_rows[] = "({$it['product']}, 'Receiving', " . ($got - $bad) . ", '$number', " . ($bad ? "'$bad defective not stocked'" : "''") . ", 2, {$at($when, 14)})";
-            }
-            unset($it);
-            $new = 'Fully Received';
-            foreach ($items as $it) {
-                if ($it['received'] < $it['qty']) {
-                    $new = 'Partially Received';
-                }
-            }
-            if ($new !== $status) {
-                $hist_rows[] = "($po_id, '$status', '$new', 2, {$at($when, 14)}, 'Delivery recorded')";
-                $status = $new;
-                if ($new === 'Fully Received') {
-                    $fully = $at($when, 14);
-                }
-            }
-        } elseif ($ev[0] === 'invoice') {
-            $expected = 0;
-            foreach ($items as $it) {
-                $expected += ($it['received'] - $it['defective']) * $it['cost'];
-            }
-            $amount = $expected + $ev[2];
-            $ok = abs($amount - $expected) <= 1 ? 1 : 0;
-            $inv_rows[] = "($po_id, 'SI-" . (1000 + $po_id) . "', {$day($when)}, " . number_format($amount, 2, '.', '') . ', ' . number_format($expected, 2, '.', '') . ", $ok, '', 1)";
-        } else {
-            $remark = $ev[2] ?? '';
-            $hist_rows[] = "($po_id, '$status', '{$ev[0]}', 1, {$at($when, 10 + $i)}, {$str($remark)})";
-            $status = $ev[0];
-            if ($status === 'Approved') {
-                $approved = $at($when, 10 + $i);
-            } elseif ($status === 'Closed') {
-                $closed = $at($when, 10 + $i);
-            }
-        }
-    }
-    $total = 0;
-    foreach ($items as $iid => $it) {
-        $total += $it['qty'] * $it['cost'];
-        $item_rows[] = "($iid, $po_id, {$it['product']}, {$it['qty']}, {$it['cost']}, {$it['received']}, {$it['defective']})";
-    }
-    $approver = $approved === 'NULL' ? 'NULL' : 1;
-    $remarks = $n === 1 ? 'Weekly restock' : '';
-    $po_rows[] = "($po_id, '$number', $sup, '$status', {$day($n)}, {$day(max(0, $n - 2 - $lead_time[$sup]))}, " . number_format($total, 2, '.', '')
-        . ", 1, $approver, $approved, $fully, $closed, {$str($remarks)}, {$at($n, 9)})";
-}
-
-// Products: stock on hand = opening stock + accepted deliveries. A few start very low so every risk level shows.
+// Products: stock on hand = opening stock. A few start very low so every risk level shows.
 $prod_rows = $open_rows = [];
 $idx = 0;
 foreach ($products as $id => $p) {
     $days_of_stock = [5 => 0, 9 => 1, 14 => 2, 20 => 3][$idx] ?? mt_rand(6, 40);
     $idx++;
-    $opening = (int) round($p['daily'] * $days_of_stock);
-    $stock = $opening + $p['received'];
-    $reorder = (int) ceil($p['daily'] * $lead_time[$p['cat']] * 1.5);
-    $prod_rows[] = "($id, {$str($p['sku'])}, {$str($p['name'])}, {$p['cat']}, {$p['cat']}, {$str($p['unit'])}, {$p['cost']}, {$p['price']}, $stock, $reorder)";
-    $open_rows[] = "($id, 'Initial', $opening, '', 'Opening stock', 1, {$at(365, 8)})";
+    $stock = (int) round($p['daily'] * $days_of_stock);
+    $reorder = (int) ceil($p['daily'] * 7 * 1.5); // 7 = lead_time_days in config/app.php
+    $prod_rows[] = "($id, {$str($p['sku'])}, {$str($p['name'])}, {$p['cat']}, {$str($p['unit'])}, {$p['cost']}, {$p['price']}, $stock, $reorder)";
+    $open_rows[] = "($id, 'Initial', $stock, '', 'Opening stock', 1, {$at(365, 8)})";
 }
-$sql[] = "INSERT INTO products (product_id, sku, product_name, category_id, supplier_id, unit, unit_cost, unit_price, stock_on_hand, reorder_level) VALUES\n" . implode(",\n", $prod_rows) . ';';
-$sql[] = "INSERT INTO stock_movements (product_id, movement_type, quantity, reference_no, remarks, user_id, created_at) VALUES\n" . implode(",\n", array_merge($open_rows, $move_rows)) . ';';
+$sql[] = "INSERT INTO products (product_id, sku, product_name, category_id, unit, unit_cost, unit_price, stock_on_hand, reorder_level) VALUES\n" . implode(",\n", $prod_rows) . ';';
+$sql[] = "INSERT INTO stock_movements (product_id, movement_type, quantity, reference_no, remarks, user_id, created_at) VALUES\n" . implode(",\n", $open_rows) . ';';
 foreach (array_chunk($sales, 500) as $chunk) {
     $sql[] = "INSERT INTO sales (product_id, quantity, unit_price, total_amount, sale_date, source, recorded_by) VALUES\n" . implode(",\n", $chunk) . ';';
 }
-$sql[] = "INSERT INTO purchase_orders (po_id, po_number, supplier_id, status, order_date, expected_date, total_amount, created_by, approved_by, approved_at, fully_received_at, closed_at, remarks, created_at) VALUES\n" . implode(",\n", $po_rows) . ';';
-$sql[] = "INSERT INTO purchase_order_items (po_item_id, po_id, product_id, qty_ordered, unit_cost, qty_received, qty_defective) VALUES\n" . implode(",\n", $item_rows) . ';';
-$sql[] = "INSERT INTO po_status_history (po_id, old_status, new_status, changed_by, changed_at, remarks) VALUES\n" . implode(",\n", $hist_rows) . ';';
-$sql[] = "INSERT INTO receivings (receiving_id, po_id, received_date, received_by, remarks) VALUES\n" . implode(",\n", $recv_rows) . ';';
-$sql[] = "INSERT INTO receiving_items (receiving_id, po_item_id, qty_received, qty_defective, defect_reason) VALUES\n" . implode(",\n", $ri_rows) . ';';
-$sql[] = "INSERT INTO supplier_invoices (po_id, invoice_number, invoice_date, invoice_amount, expected_amount, is_compliant, remarks, recorded_by) VALUES\n" . implode(",\n", $inv_rows) . ';';
 
 file_put_contents(__DIR__ . '/02_demo_data.sql', implode("\n\n", $sql) . "\n");
-echo 'Wrote 02_demo_data.sql: ' . count($products) . ' products, ' . count($sales) . ' sales rows, ' . count($po_rows) . " purchase orders.\n";
+echo 'Wrote 02_demo_data.sql: ' . count($products) . ' products, ' . count($sales) . " sales rows.\n";

@@ -1,5 +1,5 @@
 <?php
-// Dashboard: today's figures, purchase orders needing action, and low-stock alerts.
+// Dashboard: today's figures and low-stock alerts.
 require __DIR__ . '/includes/auth.php';
 $me = require_role('Inventory Staff');
 
@@ -7,11 +7,7 @@ $cards = [
     ['Active products', val("SELECT COUNT(*) FROM products WHERE status = 'Active'"), 'products.php'],
     ['Low-stock products', val("SELECT COUNT(*) FROM products WHERE status = 'Active' AND stock_on_hand <= reorder_level"), 'inventory.php'],
     ["Today's sales", money(val('SELECT COALESCE(SUM(total_amount), 0) FROM sales WHERE sale_date = CURDATE()')), 'sales.php'],
-    ['Deliveries to receive', val("SELECT COUNT(*) FROM purchase_orders WHERE status IN ('Confirmed', 'Partially Received')"), 'purchase_orders.php?status=Confirmed'],
 ];
-if (has_role('Owner')) {
-    $cards[] = ['POs waiting for your approval', val("SELECT COUNT(*) FROM purchase_orders WHERE status = 'Pending Approval'"), 'purchase_orders.php?status=Pending+Approval'];
-}
 $low = rows("SELECT sku, product_name, stock_on_hand, reorder_level, unit FROM products
              WHERE status = 'Active' AND stock_on_hand <= reorder_level ORDER BY stock_on_hand - reorder_level LIMIT 10");
 $trend = has_role('Owner') ? rows('SELECT sale_date, SUM(total_amount) AS amount FROM sales
@@ -20,7 +16,7 @@ $trend = has_role('Owner') ? rows('SELECT sale_date, SUM(total_amount) AS amount
 $title = 'Dashboard';
 require __DIR__ . '/includes/header.php';
 ?>
-<div class="mb-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+<div class="mb-4 grid gap-4 sm:grid-cols-3">
   <?php foreach ($cards as [$label, $value, $url]): ?>
   <a href="<?= e($url) ?>" class="card hover:border-brand-700">
     <div class="label"><?= e($label) ?></div>
